@@ -516,7 +516,7 @@
       <span>Your Privacy, By Design</span>
     </div>
     <h1>Privacy Policy</h1>
-    <p class="pp-updated">Effective Date: July 2026 &nbsp;·&nbsp; Last Updated: July 2026</p>
+    <p class="pp-updated">Effective Date: July 2026 &nbsp;·&nbsp; Last Updated: November 2026</p>
   </div>
 
   <!-- CONTENT -->
@@ -536,7 +536,7 @@
       <ol>
         <li><a href="#overview">Overview</a></li>
         <li><a href="#what-we-collect">What Data We Process</a></li>
-        <li><a href="#on-device">On-Device AI Processing</a></li>
+        <li><a href="#on-device">On-Device AI &amp; Screenshot Analysis</a></li>
         <li><a href="#remote-sync">Remote Sync (Opt-In Only)</a></li>
         <li><a href="#encryption">End-to-End Encryption</a></li>
         <li><a href="#data-deletion">14-Day Auto-Deletion</a></li>
@@ -586,6 +586,11 @@
         </thead>
         <tbody>
           <tr>
+            <td>Screenshots &amp; screen content</td>
+            <td>On-device AI only (offline classification)</td>
+            <td><span class="tag never">Stored offline by default</span><br><span class="tag opt-in" style="margin-top:0.35rem;">Shared only if Remote Sync is on (E2EE)</span></td>
+          </tr>
+          <tr>
             <td>Chat messages &amp; text content</td>
             <td>On-device AI only</td>
             <td><span class="tag never">Never (default)</span></td>
@@ -596,7 +601,7 @@
             <td><span class="tag never">Never (default)</span></td>
           </tr>
           <tr>
-            <td>Threat alerts (metadata only)</td>
+            <td>Threat alerts &amp; flagged context</td>
             <td>On-device; optional cloud relay</td>
             <td><span class="tag opt-in">Opt-in &amp; encrypted</span></td>
           </tr>
@@ -623,22 +628,18 @@
     <section class="pp-section" id="on-device">
       <h2>
         <span class="sec-icon green"><i class="fa-solid fa-microchip"></i></span>
-        3. On-Device AI Processing
+        3. On-Device AI Processing &amp; Screenshot Analysis
       </h2>
-      <p>TeenInbox uses a fully on-device machine learning model to analyze text messages, images, and app content in
-        real time. This means:</p>
+      <p>TeenInbox takes screenshots to analyze and detect unsafe content (such as cyberbullying, explicit material, predatory approaches, and harassment). All classification and detection is performed <strong>100% offline</strong> using on-device machine learning models. This means:</p>
       <ul>
-        <li>The AI model runs entirely within the teen's phone — no internet connection is required for threat
-          detection.</li>
-        <li>Messages and media are never uploaded to any server for analysis.</li>
-        <li>The AI processes data in memory and immediately discards it after analysis; nothing is written to disk
-          beyond a minimal threat log (stored only on-device).</li>
-        <li>Parents receive alerts derived from the AI's verdict — not the raw content of conversations.</li>
+        <li><strong>Offline Classification Only:</strong> The AI model evaluates screenshots and screen activity entirely within the teen's phone without requiring an internet connection. No screenshots, images, or conversation content are ever sent to external cloud servers for analysis or classification.</li>
+        <li><strong>Stored Offline by Default:</strong> Screenshots and safety classifications are stored locally in the app's secure offline storage by default. They never leave the child's device unless Remote Sync is explicitly turned on by the parent.</li>
+        <li><strong>Zero Cloud Inference:</strong> We do not rely on third-party cloud vision or language APIs. Your child's visual and textual screen data stays confined to the hardware in their hands.</li>
+        <li><strong>Targeted for Child Safety:</strong> Screenshots are captured strictly to analyze unsafe content and protect your teen — never for advertising, behavioral profiling, or commercial monetization.</li>
       </ul>
       <div class="callout info">
         <i class="fa-solid fa-circle-info"></i>
-        <p>Think of it like having a security guard who watches but never writes down or shares what people say — they
-          only raise a flag if something dangerous happens.</p>
+        <p>Think of it like having an offline security guard built directly into the phone: they inspect what is on screen to flag dangerous situations, store their findings strictly on the device by default, and never share anything unless a parent specifically activates secure sync.</p>
       </div>
     </section>
 
@@ -648,14 +649,11 @@
         <span class="sec-icon orange"><i class="fa-solid fa-toggle-off"></i></span>
         4. Remote Sync (Opt-In Only)
       </h2>
-      <p>By default, <strong>Remote Sync is disabled</strong>. All threat alerts are stored only on the teen's device
-        and are viewable only from the Parent Dashboard app installed on the same account.</p>
+      <p>By default, <strong>Remote Sync is disabled</strong>. All threat alerts and screenshots are stored exclusively on the teen's device and can only be reviewed directly on the child's phone.</p>
 
       <div class="callout warn">
         <i class="fa-solid fa-triangle-exclamation"></i>
-        <p>Remote Sync must be <strong>explicitly enabled by the parent</strong> in the TeenInbox settings. It is turned
-          <strong>OFF</strong> by default and will never activate without your consent.
-        </p>
+        <p>Screenshots are stored offline by default and <strong>shared with parents only if Remote Sync is turned on</strong>. Remote Sync must be <strong>explicitly enabled by the parent</strong> in the TeenInbox settings; it is turned <strong>OFF</strong> by default and will never activate without your consent.</p>
       </div>
 
       <p>When Remote Sync is enabled:</p>
@@ -664,43 +662,50 @@
           <div class="flow-num">1</div>
           <div class="flow-body">
             <strong>Threat Detected On-Device</strong>
-            <span>The on-device AI detects a potential threat (e.g., blackmail, explicit content, grooming
-              language).</span>
+            <span>The on-device AI analyzes screenshots offline and flags potential safety threats (e.g., blackmail, grooming language, predator contact, or explicit content).</span>
           </div>
         </div>
         <div class="flow-step">
           <div class="flow-num">2</div>
           <div class="flow-body">
-            <strong>Secure Alert Packaged Locally</strong>
-            <span>A privacy-preserving alert packet is assembled on the teen's device — containing only the threat
-              category, risk level, app name, message and timestamp. No images is ever included.</span>
+            <strong>Secure Alert &amp; Screenshot Packaged Locally</strong>
+            <span>A secure alert package is assembled on the teen's device — containing the threat category, risk level, app name, timestamp, and the relevant flagged screenshot so parents have actionable context.</span>
           </div>
         </div>
         <div class="flow-step">
           <div class="flow-num">3</div>
           <div class="flow-body">
             <strong>End-to-End Encrypted</strong>
-            <span>The alert is encrypted using keys only your family's devices hold. Our servers cannot read the
-              alert.</span>
+            <span>The alert and screenshot are encrypted directly on the teen's phone before transmission. <strong>It is end-to-end encrypted so no one other than your parent can read it.</strong> Our servers act only as a blind relay and hold zero decryption keys.</span>
           </div>
         </div>
         <div class="flow-step">
           <div class="flow-num">4</div>
           <div class="flow-body">
             <strong>Delivered to Parent Dashboard</strong>
-            <span>The encrypted alert is relayed through our infrastructure and decrypted only on the parent's device.
-              You get an instant push notification.</span>
+            <span>The encrypted package is securely relayed to the parent's device and decrypted only within the Parent Dashboard app.</span>
           </div>
         </div>
         <div class="flow-step">
           <div class="flow-num">5</div>
           <div class="flow-body">
             <strong>Auto-Deleted in 14 Days</strong>
-            <span>Both the on-device log and any relayed alert data are automatically and irreversibly deleted after 14
-              days — even if you forget to delete them manually.</span>
+            <span>All encrypted data and screenshots are automatically and permanently deleted every 14 days across both local device storage and relay systems.</span>
           </div>
         </div>
       </div>
+
+      <h3 style="color:#fff; font-size:1.05rem; font-weight:700; margin:1.8rem 0 0.8rem;">Optional Parent-Side AI Slang Translation &amp; Verification</h3>
+      <p>When a parent reviews flagged alerts on their Parent Dashboard, they may optionally enable our Cloud AI Assistant (powered by Google Cloud Gemini / Vertex AI) to help interpret context and teen slang:</p>
+      <ul>
+        <li><strong>Separates Real Dangers from Casual Slang:</strong> Distinguishes genuine safety risks (marked as <strong style="color:#f87171;">🔴 UNSAFE</strong>) from harmless exaggeration, gaming jargon, or jokes (marked as <strong style="color:#fbbf24;">🟡 GOOD TO KNOW</strong>).</li>
+        <li><strong>Ephemeral Processing Only:</strong> Message snippets analyzed for slang interpretation are processed strictly in server memory in real-time and are immediately discarded. They are never stored permanently on AI servers or written to databases.</li>
+        <li><strong>No AI Model Training:</strong> Your child's communications are never used to train or fine-tune third-party artificial intelligence models.</li>
+        <li><strong>Parent Controlled &amp; Opt-In:</strong> This feature is completely optional, controlled by the parent, and operates solely from the parent's device after end-to-end decryption.</li>
+      </ul>
+
+      <h3 style="color:#fff; font-size:1.05rem; font-weight:700; margin:1.8rem 0 0.8rem;">Device Connection Heartbeat (24-Hour Protection Check)</h3>
+      <p>To alert parents if protection has been paused or the app uninstalled, protected child devices periodically transmit a lightweight connection timestamp ("heartbeat") to the family account. If no heartbeat is received for over 24 hours, the parent is notified. Heartbeats contain only device status timestamps — never chat messages or screenshots.</p>
     </section>
 
     <!-- 5. Encryption -->
@@ -709,20 +714,17 @@
         <span class="sec-icon purple"><i class="fa-solid fa-lock"></i></span>
         5. End-to-End Encryption
       </h2>
-      <p>When Remote Sync is enabled, all alert data is protected by end-to-end encryption (E2EE):</p>
+      <p>When Remote Sync is enabled, all alert data and screenshots are protected by end-to-end encryption (E2EE):</p>
       <ul>
-        <li><strong>Key Generation:</strong> Encryption keys are generated and stored exclusively on your family's
-          devices — on the teen's phone and the parent's phone.</li>
-        <li><strong>Zero-Knowledge Relay:</strong> Our servers act only as an encrypted relay. We hold no decryption
-          keys and cannot read the content of any alert, even if compelled by law.</li>
-        <li><strong>Forward Secrecy:</strong> New encryption keys are derived for each session, so past communications
-          cannot be decrypted even if future keys are ever compromised.</li>
+        <li><strong>Exclusive Family Keys:</strong> Encryption and decryption keys are generated and stored exclusively on your family's devices — on the teen's phone and the parent's phone.</li>
+        <li><strong>Zero-Knowledge Access:</strong> Because data is encrypted before leaving the phone, <strong>no one other than your parent can read the data or view the screenshots</strong>. TeenInbox holds zero decryption keys.</li>
+        <li><strong>Zero-Knowledge Relay:</strong> Our servers act strictly as an encrypted relay. We cannot decrypt, view, or analyze the content of any alert or screenshot, even if compelled by law.</li>
+        <li><strong>Forward Secrecy:</strong> New encryption keys are derived for each session, so past communications cannot be decrypted even if future keys were ever compromised.</li>
         <li><strong>Transport Security:</strong> All data in transit is additionally protected with TLS 1.3.</li>
       </ul>
       <div class="callout success">
         <i class="fa-solid fa-shield-check"></i>
-        <p>TeenInbox never sees the content of what your teen is doing. We only relay a locked envelope — and only you
-          have the key.</p>
+        <p>TeenInbox never sees your teen's screenshots or conversations. We only relay a mathematically locked envelope — and only your parent has the key.</p>
       </div>
     </section>
 
@@ -735,20 +737,17 @@
       <div class="cycle-pill">
         <i class="fa-solid fa-rotate"></i> 14-Day Rolling Deletion Cycle
       </div>
-      <p>All data generated by TeenInbox — both on the teen's device and any encrypted alerts relayed to our servers —
-        is automatically and permanently deleted every 14 days.</p>
+      <p>All data generated by TeenInbox — including captured screenshots, on-device logs, and all encrypted data relayed to our servers — is <strong>automatically and permanently deleted every 14 days</strong>.</p>
       <p>This means:</p>
       <ul>
-        <li>On-device threat logs older than 14 days are wiped automatically, even if the app is not open.</li>
-        <li>Any encrypted alert packets stored on our relay infrastructure are deleted on a 14-day rolling schedule.
-        </li>
-        <li>Deleted data cannot be recovered — not by us, not by you, and not by any third party.</li>
-        <li>You may also trigger an immediate manual deletion at any time from the Parent Dashboard settings.</li>
+        <li><strong>On-Device Purge:</strong> Offline screenshots and threat logs older than 14 days are wiped automatically from local device storage, even if the app is closed.</li>
+        <li><strong>Encrypted Relay Data Purge:</strong> All encrypted data packets and screenshots stored on our relay infrastructure are deleted on a strict 14-day rolling schedule.</li>
+        <li><strong>Irreversible Deletion:</strong> Deleted data cannot be recovered — not by us, not by you, and not by any third party.</li>
+        <li><strong>Manual Deletion Option:</strong> Parents may also trigger an immediate manual deletion at any time from the Parent Dashboard settings.</li>
       </ul>
       <div class="callout info">
         <i class="fa-solid fa-circle-info"></i>
-        <p>The 14-day window is designed to give parents enough time to review and act on alerts, while ensuring data
-          doesn't accumulate over time and create long-term privacy risks.</p>
+        <p>The 14-day rolling cycle gives parents enough time to review alerts and protect their children, while ensuring sensitive screenshots and data do not accumulate over time and create long-term privacy risks.</p>
       </div>
     </section>
 
@@ -763,9 +762,8 @@
         <li><strong>No advertising networks.</strong> We do not integrate any ad SDKs or third-party trackers.</li>
         <li><strong>No analytics on communication content.</strong> We never analyse the content of your teen's messages
           or the alerts you receive.</li>
-        <li><strong>Limited infrastructure providers.</strong> We use trusted cloud infrastructure solely as an
-          encrypted relay (when Remote Sync is enabled). These providers have no access to your data — all data is
-          encrypted before it leaves your device.</li>
+        <li><strong>Limited infrastructure &amp; AI providers.</strong> We use trusted cloud infrastructure (Firebase) solely as an
+          encrypted relay. When optional parent-side AI slang verification is enabled, Google Cloud Vertex AI / Gemini API processes message snippets ephemerally in real-time memory with zero permanent storage and zero AI model training.</li>
         <li><strong>Legal obligations.</strong> We may disclose account-level information (e.g., a registered email
           address) if required by a valid court order — but because we hold no decryption keys, we cannot produce the
           content of alerts or conversations even if ordered to do so.</li>
@@ -783,8 +781,7 @@
       <ul>
         <li>The app does not collect any personal information from the teen directly (no name, email, or account
           registration is required on the teen's device).</li>
-        <li>TeenInbox never reads, stores, or transmits the actual content of your teen's private messages by default —
-          only an AI verdict is generated on the device.</li>
+        <li>TeenInbox captures screenshots solely to analyze unsafe content offline; screenshots are stored offline by default and shared only with parents if end-to-end encrypted Remote Sync is enabled.</li>
         <li>The Parent Dashboard account is held by the parent or legal guardian, not the child.</li>
       </ul>
     </section>
@@ -827,8 +824,7 @@
       <h3 style="color:#fff; font-size:1rem; font-weight:700; margin:1.4rem 0 0.6rem;">What happens when you uninstall
         TeenInbox:</h3>
       <ul>
-        <li><strong>All on-device data is deleted immediately</strong> — including the local threat log, AI model cache,
-          app preferences, and any locally stored alert history.</li>
+        <li><strong>All on-device data is deleted immediately</strong> — including offline screenshots, the local threat log, AI model cache, app preferences, and any locally stored alert history.</li>
         <li><strong>No data is recoverable</strong> after uninstall. We do not keep a backup of any locally held
           information.</li>
         <li><strong>Remote Sync is automatically suspended</strong> — no further encrypted alert packets will be relayed

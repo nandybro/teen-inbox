@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TeenInbox — Real-Time Interception Demo</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* Base framing */
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: #04000d;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Ambient background */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Main stage container */
+        .reels-stage {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 1080px;
+            height: 100%;
+            padding: 2.5rem 1.5rem;
+        }
+
+        /* Header */
+        .reels-header {
+            text-align: center;
+            margin-bottom: 1.2rem;
+        }
+
+        .reels-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            background: rgba(239, 68, 68, 0.18);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            border-radius: 50px;
+            padding: 0.5rem 1.4rem;
+            font-size: 0.86rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #f87171;
+            margin-bottom: 0.85rem;
+            box-shadow: 0 0 28px rgba(239, 68, 68, 0.35);
+        }
+
+        .reels-badge .rec-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ef4444;
+            box-shadow: 0 0 12px #ef4444;
+            animation: dotPulse 1.2s infinite;
+        }
+
+        .reels-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(2.2rem, 4.2vw, 3rem);
+            font-weight: 800;
+            line-height: 1.15;
+            margin: 0 0 0.6rem;
+            background: linear-gradient(135deg, #ffffff 30%, #c4b5fd 70%, #f472b6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .reels-subtitle {
+            font-size: 1.05rem;
+            color: #94a3b8;
+            max-width: 680px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        /* Live Action Status Banner */
+        .action-banner {
+            margin-bottom: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(12px);
+            border-radius: 50px;
+            padding: 0.65rem 1.8rem;
+            font-size: 0.96rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.3s ease;
+        }
+
+        .action-banner.phase-idle {
+            color: #cbd5e1;
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .action-banner.phase-incoming {
+            color: #60a5fa;
+            border-color: rgba(96, 165, 250, 0.55);
+            background: rgba(96, 165, 250, 0.16);
+            box-shadow: 0 0 25px rgba(96, 165, 250, 0.25);
+        }
+
+        .action-banner.phase-threat {
+            color: #f87171;
+            border-color: rgba(239, 68, 68, 0.65);
+            background: rgba(239, 68, 68, 0.22);
+            box-shadow: 0 0 35px rgba(239, 68, 68, 0.4);
+        }
+
+        .action-banner.phase-sync {
+            color: #c084fc;
+            border-color: rgba(192, 132, 252, 0.65);
+            background: rgba(192, 132, 252, 0.22);
+            box-shadow: 0 0 35px rgba(192, 132, 252, 0.4);
+        }
+
+        /* Dual Phones Stage - Scaled up for Reels impact */
+        .demo-stage {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 0 !important;
+            margin-bottom: 2.2rem !important;
+            width: 100% !important;
+            transform: scale(1.14);
+            transform-origin: center center;
+        }
+
+        .device-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.1rem;
+        }
+
+        .device-label {
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: #fff;
+            padding: 7px 20px;
+            border-radius: 50px;
+            background: linear-gradient(135deg, rgba(92, 53, 232, 0.4), rgba(217, 70, 239, 0.35));
+            border: 1px solid rgba(217, 70, 239, 0.6);
+            box-shadow: 0 0 25px rgba(217, 70, 239, 0.3);
+        }
+
+        .device-phone {
+            width: 275px !important;
+            height: 580px !important;
+            border-radius: 40px !important;
+            background: #060010 !important;
+            border: 5px solid #1a0030 !important;
+            position: relative !important;
+            overflow: hidden !important;
+            box-shadow:
+                0 0 0 1px rgba(139, 92, 246, 0.35),
+                0 30px 80px -10px rgba(0, 0, 0, 0.95),
+                0 0 60px rgba(139, 92, 246, 0.2) !important;
+        }
+
+        .parent-phone {
+            box-shadow:
+                0 0 0 1px rgba(139, 92, 246, 0.45),
+                0 0 70px rgba(139, 92, 246, 0.3),
+                0 30px 80px -10px rgba(0, 0, 0, 0.95) !important;
+        }
+
+        /* Connection Line */
+        #connection-line.connection-line {
+            width: 155px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 0.5rem !important;
+            position: relative !important;
+            flex-shrink: 0 !important;
+            opacity: 1 !important;
+            z-index: 25 !important;
+        }
+
+        #connection-line svg {
+            display: block !important;
+            width: 100% !important;
+            height: 50px !important;
+            overflow: visible !important;
+        }
+
+        .signal-label {
+            display: block !important;
+            font-size: 0.68rem !important;
+            font-weight: 800 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.12em !important;
+            color: #fb7185 !important;
+            text-shadow: 0 0 12px rgba(251, 113, 133, 0.8) !important;
+            background: rgba(251, 113, 133, 0.16) !important;
+            padding: 4px 12px !important;
+            border-radius: 20px !important;
+            border: 1px solid rgba(251, 113, 133, 0.5) !important;
+            box-shadow: 0 0 20px rgba(251, 113, 133, 0.3) !important;
+        }
+
+        /* Signal pulses */
+        .signal-pulse {
+            position: absolute !important;
+            top: 50% !important;
+            width: 16px !important;
+            height: 16px !important;
+            border-radius: 50% !important;
+            background: #ef4444 !important;
+            box-shadow: 0 0 16px #ef4444, 0 0 35px #ef4444 !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        .connection-line.active .signal-pulse {
+            opacity: 1 !important;
+        }
+
+        .connection-line.active .sp1 {
+            animation: movePulse 1.2s ease-in-out infinite !important;
+            animation-delay: 0s !important;
+        }
+
+        .connection-line.active .sp2 {
+            animation: movePulse 1.2s ease-in-out infinite !important;
+            animation-delay: 0.4s !important;
+        }
+
+        .connection-line.active .sp3 {
+            animation: movePulse 1.2s ease-in-out infinite !important;
+            animation-delay: 0.8s !important;
+        }
+
+        @keyframes movePulse {
+            0% {
+                left: 0%;
+                opacity: 0;
+                transform: translateY(-50%) scale(0.6);
+            }
+            20% {
+                opacity: 1;
+                transform: translateY(-50%) scale(1.2);
+            }
+            80% {
+                opacity: 1;
+                transform: translateY(-50%) scale(1.2);
+            }
+            100% {
+                left: calc(100% - 16px);
+                opacity: 0;
+                transform: translateY(-50%) scale(0.6);
+            }
+        }
+
+        /* Threat message bar inside teen phone */
+        .threat-blocked-bar {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            background: rgba(239, 68, 68, 0.28) !important;
+            border-top: 1px solid rgba(239, 68, 68, 0.6) !important;
+            padding: 7px 10px !important;
+            font-size: 0.66rem !important;
+            font-weight: 800 !important;
+            color: #f87171 !important;
+            border-radius: 0 0 12px 12px !important;
+            opacity: 0;
+            transform: translateY(6px);
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .threat-blocked-bar.visible {
+            opacity: 1 !important;
+            transform: translateY(0) !important;
+        }
+
+        .threat-blocked-bar .tb-share {
+            background: #ef4444;
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 50px;
+            font-size: 0.58rem;
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.7);
+        }
+
+        /* Parent alert card */
+        @keyframes pacSlideIn {
+            0% {
+                opacity: 0;
+                transform: translateY(-24px) scale(0.92);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .parent-alert-card {
+            opacity: 1 !important;
+            background: linear-gradient(145deg, rgba(239, 68, 68, 0.25), rgba(20, 0, 15, 0.95)) !important;
+            border: 1px solid rgba(239, 68, 68, 0.6) !important;
+            border-left: 4px solid #ef4444 !important;
+            border-radius: 12px !important;
+            padding: 12px 14px !important;
+            box-shadow: 0 6px 30px rgba(239, 68, 68, 0.35) !important;
+            animation: pacSlideIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
+            margin-bottom: 8px !important;
+        }
+
+        .parent-status-item.alert {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.35), rgba(244, 63, 94, 0.15)) !important;
+            color: #ff4d6d !important;
+            border: 1px solid rgba(244, 63, 94, 0.7) !important;
+            box-shadow: 0 0 35px rgba(244, 63, 94, 0.5) !important;
+            font-weight: 800 !important;
+        }
+
+        /* Reels Footer badges */
+        .reels-footer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-top: 1.5rem;
+            font-size: 0.92rem;
+            color: #c4b5fd;
+            font-weight: 600;
+        }
+
+        .reels-footer-item {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 50px;
+            padding: 0.5rem 1.25rem;
+            backdrop-filter: blur(8px);
+        }
+
+        .reels-footer-item i {
+            color: #34d399;
+        }
+
+        .reels-brand {
+            position: absolute;
+            bottom: 1.5rem;
+            right: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.6);
+            letter-spacing: 0.06em;
+        }
+
+        .reels-brand i {
+            color: #a78bfa;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Background Canvas -->
+    <div id="bg-canvas">
+        <div class="aurora aurora-1"></div>
+        <div class="aurora aurora-2"></div>
+        <div class="aurora aurora-3"></div>
+        <div class="noise"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <div class="reels-stage">
+        <!-- Header -->
+        <div class="reels-header">
+            <div class="reels-badge">
+                <span class="rec-dot"></span>
+                <span>Real-Time On-Device AI Interception</span>
+            </div>
+            <h1 class="reels-title">How TeenInbox Protects Your Child</h1>
+            <p class="reels-subtitle">When unsafe messages or threats are detected offline, an instant encrypted alert is relayed directly to the parent.</p>
+        </div>
+
+        <!-- Live Step Indicator -->
+        <div class="action-banner phase-idle" id="action-banner">
+            <i class="fa-solid fa-spinner fa-spin" id="banner-icon"></i>
+            <span id="banner-text">Monitoring chat activity in real-time...</span>
+        </div>
+
+        <!-- Two Phones Demo Stage -->
+        <div class="demo-stage">
+            <!-- Teen Phone -->
+            <div class="device-wrapper teen-device-wrapper">
+                <div class="device-label">Child's Device (Incoming)</div>
+                <div class="device-phone" id="teen-phone">
+                    <div class="device-notch"></div>
+                    <div class="device-screen">
+                        <div id="app-scene"></div>
+                        <div class="teeninbox-overlay" id="ti-overlay">
+                            <div class="ti-bar">
+                                <i class="fa-solid fa-shield-halved"></i>
+                                <span>TeenInbox Active</span>
+                                <span class="ti-status-dot"></span>
+                            </div>
+                        </div>
+                        <div class="detection-flash" id="detection-flash"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Connection Line with signal pulses -->
+            <div class="connection-line" id="connection-line">
+                <div class="signal-label"><i class="fa-solid fa-lock" style="font-size:0.6rem; margin-right:3px;"></i> Encrypted Alert</div>
+                <div class="signal-pulse sp1"></div>
+                <div class="signal-pulse sp2"></div>
+                <div class="signal-pulse sp3"></div>
+                <svg viewBox="0 0 200 80" preserveAspectRatio="none">
+                    <path id="conn-path" d="M0 40 C50 40, 150 40, 200 40" stroke="url(#lineGrad)" stroke-width="3"
+                        fill="none" stroke-dasharray="6 4" />
+                    <defs>
+                        <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#ef4444" />
+                            <stop offset="100%" stop-color="#a855f7" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+
+            <!-- Parent Phone -->
+            <div class="device-wrapper parent-device-wrapper">
+                <div class="device-label">Parent's Dashboard</div>
+                <div class="device-phone parent-phone" id="parent-phone">
+                    <div class="device-notch"></div>
+                    <div class="device-screen parent-screen">
+                        <div class="parent-app-header">
+                            <i class="fa-solid fa-shield-halved gradient-icon"></i>
+                            <div>
+                                <div class="parent-app-name">TeenInbox</div>
+                                <div class="parent-app-sub">Parent Dashboard</div>
+                            </div>
+                            <div class="parent-teen-status">Teen Online</div>
+                        </div>
+                        <div class="parent-status-bar">
+                            <div class="parent-status-item safe" id="parent-status-default">
+                                <i class="fa-solid fa-circle-check"></i>
+                                <span>All clear — No threats</span>
+                            </div>
+                        </div>
+                        <div id="parent-alerts-list">
+                            <!-- Injected by script -->
+                        </div>
+                        <div class="parent-stats">
+                            <div class="stat-box">
+                                <div class="stat-num violet" id="stat-blocked">0</div>
+                                <div class="stat-label">Blocked</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-num green" id="stat-safe">100%</div>
+                                <div class="stat-label">Safe</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-num violet" id="stat-apps">8</div>
+                                <div class="stat-label">Apps</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer highlights -->
+        <div class="reels-footer">
+            <div class="reels-footer-item">
+                <i class="fa-solid fa-microchip"></i>
+                <span>100% On-Device AI</span>
+            </div>
+            <div class="reels-footer-item">
+                <i class="fa-solid fa-lock"></i>
+                <span>End-to-End Encrypted</span>
+            </div>
+            <div class="reels-footer-item">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>14-Day Auto-Purge</span>
+            </div>
+        </div>
+
+        <div class="reels-brand">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>teeninbox.com</span>
+        </div>
+    </div>
+
+    <script>
+        const SCENARIO = {
+            appName: "Snapchat",
+            appColor: "#FFFC00",
+            appIcon: "fa-brands fa-snapchat",
+            avatarInitials: "ST",
+            avatarBg: "linear-gradient(135deg, #fffc00, #ffa500)",
+            avatarColor: "#000",
+            steps: [
+                {
+                    delay: 700,
+                    type: "typing",
+                    duration: 900,
+                    banner: "Stranger is typing on child device...",
+                    phase: "phase-incoming",
+                    icon: "fa-solid fa-comment"
+                },
+                {
+                    delay: 1800,
+                    type: "them",
+                    text: "Hey, I found some secrets about you online...",
+                    banner: "Unsolicited message received from stranger",
+                    phase: "phase-incoming",
+                    icon: "fa-solid fa-envelope-open-text"
+                },
+                {
+                    delay: 3100,
+                    type: "me",
+                    text: "Who are you?",
+                    banner: "Child responds to unknown user",
+                    phase: "phase-idle",
+                    icon: "fa-solid fa-reply"
+                },
+                {
+                    delay: 4300,
+                    type: "typing",
+                    duration: 1000,
+                    banner: "Stranger typing coercive demand...",
+                    phase: "phase-threat",
+                    icon: "fa-solid fa-triangle-exclamation"
+                },
+                {
+                    delay: 5500,
+                    type: "threat",
+                    text: "Send me your photos or I'll send these screenshots to everyone at school. You have 1 hour. Don't tell parents.",
+                    banner: "🚨 Blackmail message detected by on-device AI!",
+                    phase: "phase-threat",
+                    icon: "fa-solid fa-ban"
+                },
+                {
+                    delay: 6100,
+                    type: "detect_text",
+                    alertTitle: "Threat Blocked",
+                    alertApp: "Snapchat",
+                    parentMsg: "A stranger is blackmailing your teen on Snapchat. Message saved.",
+                    banner: "🔒 Encrypted alert sent instantly to Parent Dashboard!",
+                    phase: "phase-sync",
+                    icon: "fa-solid fa-shield-halved"
+                }
+            ]
+        };
+
+        let animationTimers = [];
+        let blockedCount = 0;
+
+        function clearTimers() {
+            animationTimers.forEach(t => clearTimeout(t));
+            animationTimers = [];
+        }
+
+        function later(fn, delay) {
+            const t = setTimeout(fn, delay);
+            animationTimers.push(t);
+            return t;
+        }
+
+        function el(id) { return document.getElementById(id); }
+
+        function setBanner(text, phase, iconClass) {
+            const banner = el('action-banner');
+            const bText = el('banner-text');
+            const bIcon = el('banner-icon');
+            if (!banner || !bText || !bIcon) return;
+            banner.className = `action-banner ${phase}`;
+            bText.textContent = text;
+            bIcon.className = iconClass;
+        }
+
+        function createTypingIndicator() {
+            const div = document.createElement('div');
+            div.className = 'typing-indicator';
+            div.innerHTML = `<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>`;
+            return div;
+        }
+
+        function createBubble(type, text) {
+            const div = document.createElement('div');
+            div.className = `msg-bubble ${type}`;
+            div.textContent = text;
+            return div;
+        }
+
+        function createThreatBubble(text) {
+            const div = document.createElement('div');
+            div.className = 'msg-bubble msg-threat';
+            div.innerHTML = `
+                <div class="threat-text-content">${text}</div>
+                <div class="threat-blocked-bar" id="threat-bar">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Threat Blocked</span>
+                    <div class="tb-share"><i class="fa-solid fa-arrow-up-right-dots"></i> Shared to Parent</div>
+                </div>
+            `;
+            return div;
+        }
+
+        function fireParentAlert(step) {
+            // Activate connection line
+            const line = el('connection-line');
+            if (line) {
+                line.classList.add('active');
+            }
+
+            // Flash screen on teen device
+            const flash = el('detection-flash');
+            if (flash) {
+                flash.classList.add('active');
+                later(() => flash.classList.remove('active'), 1400);
+            }
+
+            // Status bar on parent phone
+            const statusDefault = el('parent-status-default');
+            if (statusDefault) {
+                statusDefault.className = 'parent-status-item alert';
+                statusDefault.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <span>Threat Detected!</span>`;
+            }
+
+            // Inject parent alert card
+            const alertList = el('parent-alerts-list');
+            if (alertList) {
+                const card = document.createElement('div');
+                card.className = 'parent-alert-card';
+                const now = new Date();
+                const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                card.innerHTML = `
+                    <div class="pac-top" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                        <span class="pac-badge" style="background:#ef4444; color:#fff; font-weight:800; font-size:0.62rem; padding:3px 8px; border-radius:4px; box-shadow:0 0 10px rgba(239,68,68,0.5);">Threat Alert</span>
+                        <span class="pac-app" style="color:#c4b5fd; font-weight:700; font-size:0.7rem;"><i class="${SCENARIO.appIcon}" style="color:${SCENARIO.appColor}"></i> ${SCENARIO.appName}</span>
+                    </div>
+                    <div class="pac-msg" style="color:#ffffff; font-size:0.78rem; font-weight:700; line-height:1.4; margin:6px 0;">${step.parentMsg}</div>
+                    <div class="pac-time" style="color:#a78bfa; font-size:0.62rem; font-weight:600;"><i class="fa-solid fa-lock" style="font-size:0.65rem;"></i> End-to-End Encrypted · Just now · ${time}</div>
+                `;
+                alertList.prepend(card);
+            }
+
+            blockedCount++;
+            const statBlocked = el('stat-blocked');
+            if (statBlocked) statBlocked.textContent = blockedCount;
+        }
+
+        function buildAppHeader(scenario) {
+            const scene = el('app-scene');
+            if (!scene) return;
+            scene.innerHTML = '';
+
+            const appBg = document.createElement('div');
+            appBg.className = 'app-bg';
+
+            const header = document.createElement('div');
+            header.className = 'app-header-bar';
+            header.innerHTML = `
+                <div class="app-header-avatar" style="background:${scenario.avatarBg}; color:${scenario.avatarColor}">
+                    ${scenario.avatarInitials}
+                </div>
+                <div>
+                    <div class="app-header-name">Stranger (Online)</div>
+                    <div class="app-header-sub"><i class="${scenario.appIcon}" style="color:${scenario.appColor}"></i> ${scenario.appName}</div>
+                </div>
+                <i class="fa-solid fa-ellipsis-vertical app-header-icon"></i>
+            `;
+            appBg.appendChild(header);
+
+            const msgContainer = document.createElement('div');
+            msgContainer.className = 'app-messages';
+            msgContainer.id = 'app-messages';
+            appBg.appendChild(msgContainer);
+
+            const inputBar = document.createElement('div');
+            inputBar.className = 'app-input-bar';
+            inputBar.innerHTML = `
+                <div class="app-fake-input">Type a message...</div>
+                <i class="fa-solid fa-paper-plane app-send-icon"></i>
+            `;
+            appBg.appendChild(inputBar);
+
+            scene.appendChild(appBg);
+        }
+
+        function runDemo() {
+            clearTimers();
+            buildAppHeader(SCENARIO);
+
+            SCENARIO.steps.forEach((step) => {
+                later(() => {
+                    const msgContainer = el('app-messages');
+                    if (step.banner) {
+                        setBanner(step.banner, step.phase, step.icon);
+                    }
+
+                    if (!msgContainer) return;
+
+                    if (step.type === 'typing') {
+                        const indicator = createTypingIndicator();
+                        indicator.id = 'typing-ind';
+                        msgContainer.appendChild(indicator);
+                        msgContainer.scrollTop = msgContainer.scrollHeight;
+
+                        later(() => {
+                            const ind = el('typing-ind');
+                            if (ind) ind.remove();
+                        }, step.duration);
+
+                    } else if (step.type === 'them') {
+                        const bubble = createBubble('msg-them', step.text);
+                        msgContainer.appendChild(bubble);
+                        msgContainer.scrollTop = msgContainer.scrollHeight;
+
+                    } else if (step.type === 'me') {
+                        const bubble = createBubble('msg-me', step.text);
+                        msgContainer.appendChild(bubble);
+                        msgContainer.scrollTop = msgContainer.scrollHeight;
+
+                    } else if (step.type === 'threat') {
+                        const bubble = createThreatBubble(step.text);
+                        msgContainer.appendChild(bubble);
+                        msgContainer.scrollTop = msgContainer.scrollHeight;
+
+                    } else if (step.type === 'detect_text') {
+                        const threatBubble = msgContainer.querySelector('.msg-threat');
+                        if (threatBubble) {
+                            threatBubble.classList.add('flagged');
+                            const bar = threatBubble.querySelector('.threat-blocked-bar');
+                            if (bar) {
+                                later(() => bar.classList.add('visible'), 250);
+                            }
+                        }
+                        later(() => fireParentAlert(step), 450);
+                    }
+                }, step.delay);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            runDemo();
+        });
+    </script>
+</body>
+
+</html>
